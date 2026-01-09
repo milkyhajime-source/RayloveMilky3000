@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>Milky & Ray 的 B612 星球</title>
+
+<!-- 字體（統一可愛、乾淨） -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --font-main:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+}
+
+/* ===== 全站 ===== */
+body{
+  background: linear-gradient(180deg,#fff7fb 0%,#ffeaf4 100%);
+  font-family: var(--font-main);
+  color:#5c3a57;
+  max-width: 900px;
+  margin:0 auto;
+  padding:40px 20px;
+  line-height:1.9;
+  letter-spacing:.02em;
+  overflow-x:hidden;
+  position:relative;
+}
+
+h1{
+  text-align:center;
+  font-size:30px;
+  color:#d63384;
+  letter-spacing:.12em;
+  margin:0 0 8px 0;
+  text-shadow:0 2px 6px rgba(255,170,210,.55);
+}
+
+.subtitle{
+  text-align:center;
+  font-size:15px;
+  color:#8c6c80;
+  margin:0 0 34px 0;
+}
+
+h2{
+  text-align:center;
+  font-size:20px;
+  color:#a61e4d;
+  letter-spacing:.08em;
+  margin:0 0 18px 0;
+}
+
+/* ===== 星星背景（緩慢飄） ===== */
+.star{
+  position:fixed;
+  width:6px;height:6px;
+  background:#ffd6ea;
+  border-radius:50%;
+  opacity:.55;
+  filter: blur(.2px);
+  animation: floatStar linear infinite;
+  z-index:0;
+}
+@keyframes floatStar{
+  from{ transform: translateY(110vh); }
+  to{ transform: translateY(-140vh); }
+}
+
+/* 小貼紙（更可愛） */
+.sticker{
+  position:absolute;
+  top:-12px;
+  left:14px;
+  background:#fff;
+  border:1.5px dashed #ffb6d5;
+  padding:6px 10px;
+  border-radius:999px;
+  font-size:12px;
+  color:#a61e4d;
+  box-shadow:0 10px 18px rgba(255,120,190,.25);
+  transform: rotate(-2deg);
+}
+
+/* ===== 區塊 ===== */
+.section{
+  position:relative;
+  z-index:1;
+  background:#ffe3f0;
+  border-radius:18px;
+  padding:28px 22px 26px 22px;
+  margin-bottom:32px;
+  border:1.5px solid #ffd2e7;
+  box-shadow:0 12px 26px rgba(255,140,200,.30); /* 陰影加重 */
+}
+
+.section::after{
+  content:"✦";
+  position:absolute;
+  right:14px;
+  top:14px;
+  color:#ff9acb;
+  opacity:.7;
+  font-size:14px;
+}
+
+/* 小提示字 */
+.center-note{
+  text-align:center;
+  font-size:13px;
+  color:#9a7a8c;
+  margin:0 0 14px 0;
+}
+
+/* ===== Z 字左右交錯時間軸 ===== */
+.z-timeline{
+  position:relative;
+  max-width: 780px;
+  margin: 10px auto 0 auto;
+  padding: 18px 0;
+}
+
+.z-timeline::before{
+  content:"";
+  position:absolute;
+  left:50%;
+  top:0;
+  width:3px;
+  height:100%;
+  background:linear-gradient(180deg,#ffd1e6,#ff9acb);
+  transform:translateX(-50%);
+  border-radius:999px;
+}
+
+.z-item{
+  position:relative;
+  width:50%;
+  padding: 18px 28px;
+  box-sizing:border-box;
+}
+
+.z-item.left{ left:0; text-align:right; }
+.z-item.right{ left:50%; text-align:left; }
+
+.z-dot{
+  position:absolute;
+  top:28px;
+  width:14px;height:14px;
+  background:#ff9acb;
+  border-radius:50%;
+  box-shadow:0 0 0 7px #ffe3f0;
+  z-index:2;
+}
+
+.z-item.left .z-dot{ right:-7px; }
+.z-item.right .z-dot{ left:-7px; }
+
+.z-card{
+  position:relative;
+  background:#fff;
+  border-radius:18px;
+  padding:18px 18px;
+  border:1.5px solid #ffd6ea;
+  box-shadow: 0 14px 30px rgba(255,120,190,.32); /* 更重陰影 */
+  transform: translateY(0);
+  transition: transform .22s ease, box-shadow .22s ease;
+}
+
+/* hover 微彈跳 */
+@keyframes softBounce{
+  0%   { transform: translateY(0); }
+  50%  { transform: translateY(-7px); }
+  100% { transform: translateY(-4px); }
+}
+.z-card:hover{
+  animation: softBounce .28s ease forwards;
+  box-shadow: 0 20px 40px rgba(255,105,180,.36);
+}
+
+.z-date{
+  font-size:17px;
+  font-weight:700;
+  color:#d63384;
+  margin-bottom:6px;
+  letter-spacing:.04em; /* ✅ 數字間距更自然 */
+}
+
+.z-title{
+  font-size:16px;
+  font-weight:600;
+  color:#80314f;
+  margin-bottom:10px;
+}
+
+.z-text{
+  font-size:15px;
+  color:#5c3a57;
+  line-height:1.9;
+}
+
+/* 每個第一次可放一張圖（點擊可放大） */
+.z-photo{
+  width:100%;
+  height:170px;
+  border-radius:14px;
+  overflow:hidden;
+  background:#ffeaf4;
+  margin: 8px 0 12px 0;
+  border:1px solid #ffe1ee;
+}
+.z-photo img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  cursor:pointer;
+}
+
+/* ===== 跳信按鈕 ===== */
+.jump-letter{
+  position:fixed;
+  right:18px;
+  bottom:18px;
+  background:#ff86bd;
+  color:#fff;
+  border-radius:999px;
+  padding:10px 14px;
+  font-size:13px;
+  box-shadow:0 12px 24px rgba(255,120,190,.38);
+  cursor:pointer;
+  z-index:999;
+  transition: transform .2s ease;
+}
+.jump-letter:hover{
+  transform: translateY(-4px);
+}
+
+/* ===== 照片放大燈箱（可左右切） ===== */
+.lightbox{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(255,240,247,.95);
+  align-items:center;
+  justify-content:center;
+  z-index:9999;
+}
+.lightbox img{
+  max-width:92%;
+  max-height:82%;
+  border-radius:18px;
+  box-shadow: 0 22px 50px rgba(255,105,180,.35);
+}
+.lightbox .btn{
+  position:absolute;
+  font-size:30px;
+  color:#d63384;
+  cursor:pointer;
+  user-select:none;
+  padding:10px 12px;
+}
+.lightbox .close{ top:10px; right:16px; }
+.lightbox .prev{ left:10px; }
+.lightbox .next{ right:10px; }
+
+/* ===== 信件（同字體、可愛一致） ===== */
+.letter-wrapper{
+  max-width: 560px;
+  margin: 0 auto;
+  background:#fff;
+  border-radius:18px;
+  padding:26px 26px;
+  border:1.5px solid #ffd6ea;
+  box-shadow:0 16px 34px rgba(255,120,190,.32);
+}
+.letter{
+  font-family: var(--font-main);
+  font-size:15px;
+  line-height:2.05;
+  white-space:pre-line;
+  color:#5c3a57;
+}
+.letter-sign, .letter-date{
+  text-align:right;
+  font-size:13px;
+  margin-top:8px;
+  color:#8c6c80;
+}
+
+/* ===== 密語彩蛋（放最後一段） ===== */
+.egg-wrap{
+  display:flex;
+  gap:10px;
+  justify-content:center;
+  align-items:center;
+  flex-wrap:wrap;
+  margin-top:8px;
+}
+.egg-input{
+  width:min(460px, 92%);
+  padding:10px 14px;
+  border-radius:999px;
+  border:1.5px solid #ffd2e7;
+  outline:none;
+  font-size:14px;
+  background:#fff;
+  box-shadow:0 8px 16px rgba(255,140,200,.18);
+}
+.egg-hint{
+  text-align:center;
+  font-size:13px;
+  color:#9a7a8c;
+  margin:0 0 10px 0;
+}
+.egg-result{
+  display:none;
+  text-align:center;
+  margin-top:12px;
+  padding:12px 14px;
+  background:#fff;
+  border:1.5px dashed #ffb6d5;
+  border-radius:16px;
+  box-shadow:0 12px 24px rgba(255,130,190,.22);
+  color:#80314f;
+  font-size:14px;
+}
+
+/* footer */
+.footer{
+  text-align:center;
+  font-size:12px;
+  color:#9a7a8c;
+  margin:18px 0 4px 0;
+  position:relative;
+  z-index:1;
+}
+
+/* 手機：改成單欄 */
+@media (max-width: 760px){
+  .z-timeline::before{ left:16px; transform:none; }
+  .z-item{ width:100%; padding-left:42px; padding-right:8px; }
+  .z-item.right{ left:0; }
+  .z-item.left{ text-align:left; }
+  .z-item.left .z-dot{ left:9px; right:auto; }
+  .z-item.right .z-dot{ left:9px; }
+}
+
+/* ===== washi tape 手帳膠帶（像貼在卡片邊緣） ===== */
+.z-card::before{
+  content:"";
+  position:absolute;
+  top:-12px;
+  left:18px;
+  width:78px;
+  height:24px;
+  border-radius:7px;
+  opacity:.92;
+  box-shadow:0 8px 16px rgba(255,140,200,.28);
+  transform: rotate(-4deg);
+}
+
+/* 5 款膠帶樣式（依卡片 class 切換） */
+.z-card.tape1::before{
+  background:repeating-linear-gradient(45deg, rgba(255,190,220,.78), rgba(255,190,220,.78) 6px, rgba(255,230,240,.78) 6px, rgba(255,230,240,.78) 12px);
+}
+.z-card.tape2::before{
+  background:repeating-linear-gradient(135deg, rgba(255,210,235,.75), rgba(255,210,235,.75) 7px, rgba(255,245,250,.80) 7px, rgba(255,245,250,.80) 14px);
+}
+.z-card.tape3::before{
+  background:repeating-linear-gradient(90deg, rgba(255,185,215,.70), rgba(255,185,215,.70) 5px, rgba(255,225,240,.80) 5px, rgba(255,225,240,.80) 10px);
+}
+.z-card.tape4::before{
+  background:repeating-linear-gradient(30deg, rgba(255,205,225,.75), rgba(255,205,225,.75) 8px, rgba(255,240,248,.85) 8px, rgba(255,240,248,.85) 16px);
+}
+.z-card.tape5::before{
+  background:repeating-linear-gradient(120deg, rgba(255,200,235,.72), rgba(255,200,235,.72) 6px, rgba(255,245,252,.84) 6px, rgba(255,245,252,.84) 12px);
+}
+
+
+/* ===== 時間軸節點：星星 / 愛心 ===== */
+.z-dot.star{
+  background:#ffd966;
+  box-shadow:0 0 0 7px #fff2cc;
+}
+.z-dot.heart{
+  background:#ff6fae;
+  box-shadow:0 0 0 7px #ffe3f0;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ⭐ 產生星星 -->
+<script>
+(function(){
+  const count = 24; // 星星數量
+  for(let i=0;i<count;i++){
+    const s=document.createElement("div");
+    s.className="star";
+    s.style.left=Math.random()*100+"vw";
+    s.style.animationDuration=(14+Math.random()*26)+"s";
+    s.style.animationDelay=(-Math.random()*20)+"s";
+    s.style.opacity=(0.35+Math.random()*0.35).toFixed(2);
+    const size = 4 + Math.random()*5;
+    s.style.width = size+"px";
+    s.style.height = size+"px";
+    document.body.appendChild(s);
+  }
+})();
+</script>
+
+<h1>Milky & Ray</h1>
+<p class="subtitle">🌙✨ B612 星球上的新年回憶手帳 ✨🌙</p>
+
+<!-- 💗 我們的時間軸 -->
+<div class="section">
+  <div class="sticker">🪐 B612 · timeline</div>
+  <h2>💗✨ 我們的時間軸 ✨💗</h2>
+  <p class="center-note">🌸 一封一封可愛的小信，被時間串成了「我們」🌸</p>
+
+  <div class="z-timeline">
+
+    <!-- 1 -->
+    <div class="z-item left">
+      <div class="z-dot star"></div>
+      <div class="z-card tape1">
+                <div class="z-date">2024 / 09 / 06</div>
+        <div class="z-title">🌷 第一次遇到彼此</div>
+        <div class="z-photo">
+          <img src="images/first-meet.jpg" alt="第一次遇到彼此">
+        </div>
+        <div class="z-text">
+          因為朋友的關係認識彼此，這樣的機會對我來說還是第一次！<br>
+          但我很慶幸那天留下來，這樣才可以遇到可愛的你。
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 -->
+    <div class="z-item right">
+      <div class="z-dot heart"></div>
+      <div class="z-card tape2">
+                <div class="z-date">2024 / 09 / 18</div>
+        <div class="z-title">🎬 第一次一起看電影</div>
+        <div class="z-photo">
+          <img src="images/first-movie.png" alt="第一次一起看電影">
+        </div>
+        <div class="z-text">
+          這是我第一次看恐怖電影，很緊張。但看到你也一樣緊張，我反而覺得很安心。<br>
+          你緊張得支支吾吾的樣子，真的可愛得讓人想摸一下頭。
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 -->
+    <div class="z-item left">
+      <div class="z-dot heart"></div>
+      <div class="z-card tape3">
+                <div class="z-date">2024 / 09 / 26</div>
+        <div class="z-title">⛸️ 第一次一起運動</div>
+        <div class="z-photo">
+          <img src="images/first-sport.jpg" alt="第一次一起運動">
+        </div>
+        <div class="z-text">
+          在小巨蛋溜冰也是我的第一次！以前怕痛，但有你牽著我的手溜冰就很神奇地不會害怕。<br>
+          最有趣的是你也不願意放手哈哈哈。
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 -->
+    <div class="z-item right">
+      <div class="z-dot heart"></div>
+      <div class="z-card tape4">
+                <div class="z-date">2024 / 10 / 11</div>
+        <div class="z-title">💋 第一次接吻</div>
+        <div class="z-photo">
+          <img src="images/first-kiss.jpg" alt="第一次接吻">
+        </div>
+        <div class="z-text">
+          在九份我們真的遇到很多可愛的人～有幫瑞助攻的咖喱魚蛋婆婆、超會拍照的攝影師，還有很明是非的燈光：在我們拍完完美照片後熄滅。<br>
+          後面我們去看的夜景都沒有光了，但你就是我的光。
+        </div>
+      </div>
+    </div>
+
+    <!-- 5 -->
+    <div class="z-item left">
+      <div class="z-dot star"></div>
+      <div class="z-card tape5">
+                <div class="z-date">2024 / 10 / 26</div>
+        <div class="z-title">💐 第一次告白</div>
+        <div class="z-photo">
+          <img src="images/first-confess.jpg" alt="第一次告白">
+        </div>
+        <div class="z-text">
+          瑞真的很可愛！準備了好漂亮的鮮花，看到時真的好感動><br>
+          那天的一切都很美好，但最美好的是我做了最對的決定：和你在一起。
+        </div>
+      </div>
+    </div>
+
+    <!-- 6 -->
+    <div class="z-item right">
+      <div class="z-dot star"></div>
+      <div class="z-card tape2">
+                <div class="z-date">2024 / 11 / 23</div>
+        <div class="z-title">🐙 第一次去水族館</div>
+        <div class="z-photo">
+          <img src="images/first-aquarium.jpg" alt="第一次去水族館">
+        </div>
+        <div class="z-text">
+          帶著可愛的小八一起去水族館真的很開心～好多小魚都好可愛！！<br>
+          只有螃蟹在說：不要吃我哦！但我好像還是被吃掉了。
+        </div>
+      </div>
+    </div>
+
+    <!-- 7 -->
+    <div class="z-item left">
+      <div class="z-dot star"></div>
+      <div class="z-card tape3">
+                <div class="z-date">2024 / 12 / 25</div>
+        <div class="z-title">🎄 第一次的聖誕節</div>
+        <div class="z-photo">
+          <img src="images/first-christmas.jpg" alt="第一次的聖誕節">
+        </div>
+        <div class="z-text">
+          聖誕當天出去真的很開心！中山的聖誕樹總是花了很多心思，<br>
+          我們還和好多可愛的小熊一起拍照。
+        </div>
+      </div>
+    </div>
+
+    <!-- 8 -->
+    <div class="z-item right">
+      <div class="z-dot heart"></div>
+      <div class="z-card tape4">
+                <div class="z-date">2024 / 12 / 29</div>
+        <div class="z-title">🥺 第一次爆哭</div>
+        <div class="z-photo">
+          <img src="images/first-cry.jpg" alt="第一次爆哭">
+        </div>
+        <div class="z-text">
+          跟瑞去落日月台真的是很對的選擇。<br>
+          我想如果哪天我走了，最捨不得的也是你吧。覺得愛你的時間永遠都不夠久，想多見見你、抱抱你、多陪在你身邊。
+        </div>
+      </div>
+    </div>
+
+    <!-- 9 -->
+    <div class="z-item left">
+      <div class="z-dot star"></div>
+      <div class="z-card tape5">
+                <div class="z-date">2024 / 12 / 31 – 2025 / 01 / 01</div>
+        <div class="z-title">🎆 第一次跨年 + 見瑞的朋友</div>
+        <div class="z-photo">
+          <img src="images/first-newyear.jpg" alt="第一次跨年">
+        </div>
+        <div class="z-text">
+          這是我第一次在現場看 101 的煙火，真的很震撼！<br>
+          我們手牽手、彼此依偎，我會把這些美好的畫面都記住。我真的好幸福。
+        </div>
+      </div>
+    </div>
+
+    <!-- 10 -->
+    <div class="z-item right">
+      <div class="z-dot star"></div>
+      <div class="z-card tape1">
+                <div class="z-date">2025 / 12 / 31</div>
+        <div class="z-title">🎁 第二個跨年夜的禮物</div>
+        <div class="z-photo">
+          <img src="images/second-newyear-gift.jpg" alt="新年禮物">
+        </div>
+        <div class="z-text">
+          不知不覺又來到第二個跨年夜，而這就是想送給你的新年禮物。<br>
+          🌙✨ 願我們一直都在彼此的星球上，慢慢變得更好 ✨🌙
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <p class="center-note">🩷（小提醒：每張照片都可以點擊放大）🩷</p>
+</div>
+
+<!-- 💌 新年小信 -->
+<div class="section" id="letter">
+  <div class="sticker">💌 letter</div>
+  <h2>💌 寫給你的新年小信 💌</h2>
+  <div class="letter-wrapper">
+    <div class="letter">
+謝謝你出現在我現在的人生裡。
+
+在很多我覺得快撐不下去的時候，
+想到有你在，想到我們待在一起的畫面與回憶，
+就會覺得這個世界上，沒有比我更幸福的人了。
+
+這個網站，是我送給我們的 2025 新年禮物。
+也是我送給「現在的自己」的一句承諾：
+
+我會努力成為一個，更勇敢、更溫柔、
+也更值得跟你一起走下去的人。
+    </div>
+    <div class="letter-sign">Milky</div>
+    <div class="letter-date">2025 / 12 / 31</div>
+  </div>
+</div>
+
+<!-- 🗝️ 小彩蛋（放最後一段） -->
+<div class="section">
+  <div class="sticker">🗝️ secret</div>
+  <h2>🗝️ 小彩蛋 ✨</h2>
+  <p class="egg-hint">輸入通關秘密解鎖 💗（提示：只有我們懂的那種）</p>
+  <div class="egg-wrap">
+    <input class="egg-input" id="secret" placeholder="在這裡輸入通關秘密…">
+  </div>
+  <div class="egg-result" id="egg">
+    💌 I was enchanted to meet you.
+  </div>
+</div>
+
+<div class="footer">Made with 💗 by Milky · 2025</div>
+
+<!-- 💗 一鍵跳信 -->
+<div class="jump-letter" onclick="document.getElementById('letter').scrollIntoView({behavior:'smooth'})">
+  💗 直接讀信
+</div>
+
+<!-- 🖼️ 照片放大燈箱 -->
+<div class="lightbox" id="lightbox">
+  <div class="btn close" onclick="closeLB()">✕</div>
+  <div class="btn prev" onclick="changeImg(-1)">‹</div>
+  <img id="lbimg" alt="photo">
+  <div class="btn next" onclick="changeImg(1)">›</div>
+</div>
+
+<script>
+/* ✅ 密語彩蛋（多對應文字） */
+const secretInput = document.getElementById("secret");
+const egg = document.getElementById("egg");
+
+/* 你的通關秘密對照表（全部支援大小寫/同義詞） */
+const secretMap = new Map(Object.entries({
+  // 相遇
+  "04/17":"I was enchanted to meet you.",
+  "4/17":"I was enchanted to meet you.",
+  "ray":"I was enchanted to meet you.",
+  "浚瑞":"I was enchanted to meet you.",
+
+  // 起點
+  "10/26":"__RANDOM_1026__",
+
+  // 選擇
+  "11/04":"Still choosing you.",
+  "milky":"Still choosing you.",
+  "昀真":"Still choosing you.",
+
+  // 愛
+  "520":"And I love you 3000.",
+  "5201314":"And I love you 3000.",
+  "我愛你":"And I love you 3000.",
+  "我愛妳":"And I love you 3000.",
+  "愛你":"And I love you 3000.",
+  "愛妳":"And I love you 3000.",
+
+  // 重播
+  "親親":"Play it again.",
+  "抱抱":"Play it again.",
+  "牽手":"Play it again.",
+
+  // 私密搞笑
+  "放屁":"瑞瑞不可以看到我太緊張就放屁了！"
+}));
+
+let lastKey = "";
+secretInput.addEventListener("input", (e)=>{
+  const key = (e.target.value || "").trim().toLowerCase();
+  if(secretMap.has(key)){
+    let msg = secretMap.get(key);
+
+    // 10/26：兩句隨機其一
+    if(msg === "__RANDOM_1026__"){
+      const opts = ["✨ 初次相遇的魔法已啟動","這是一切故事的起點"];
+      msg = opts[Math.floor(Math.random()*opts.length)];
+    }
+
+    egg.innerText = "💌 " + msg;
+
+    // 只有從「未解鎖→解鎖」或換密語時，才噴一次星星（不會吵）
+    const shouldFire = (egg.style.display !== "block") || (key !== lastKey);
+    egg.style.display = "block";
+    if(shouldFire) fireStars();
+    lastKey = key;
+  }else{
+    egg.style.display = "none";
+    lastKey = "";
+  }
+});
+
+/* 🌟 彩蛋解鎖：小星星噴出（可愛但不吵） */
+function fireStars(){
+  const total = 14;
+  for(let i=0;i<total;i++){
+    const s = document.createElement("div");
+    s.textContent = "✨";
+    s.style.position = "fixed";
+    s.style.left = "50%";
+    s.style.top = "70%";
+    s.style.fontSize = (12 + Math.random()*8).toFixed(0) + "px";
+    s.style.opacity = "0.95";
+    s.style.transform = "translate(-50%, -50%)";
+    s.style.pointerEvents = "none";
+    s.style.zIndex = "99999";
+    document.body.appendChild(s);
+
+    const dx = (Math.random()*220 - 110);
+    const dy = -(80 + Math.random()*170);
+    const rot = (Math.random()*80 - 40);
+
+    requestAnimationFrame(()=>{
+      s.style.transition = "transform 1.6s ease-out, opacity 1.6s ease-out";
+      s.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotate(${rot}deg)`;
+      s.style.opacity = "0";
+    });
+
+    setTimeout(()=>s.remove(), 1650);
+  }
+}
+
+/* ✅ 照片點擊放大 + 左右切換 */
+let imgs = [];
+let current = 0;
+document.querySelectorAll(".z-photo img").forEach((img, i)=>{
+  imgs.push(img.getAttribute("src"));
+  img.addEventListener("click", ()=>{
+    current = i;
+    document.getElementById("lbimg").src = imgs[current];
+    document.getElementById("lightbox").style.display = "flex";
+  });
+});
+
+function closeLB(){
+  document.getElementById("lightbox").style.display = "none";
+}
+function changeImg(step){
+  if(!imgs.length) return;
+  current = (current + step + imgs.length) % imgs.length;
+  document.getElementById("lbimg").src = imgs[current];
+}
+
+/* 點背景也可關閉 */
+document.getElementById("lightbox").addEventListener("click", (e)=>{
+  if(e.target.id === "lightbox") closeLB();
+});
+
+/* ESC 關閉 */
+document.addEventListener("keydown", (e)=>{
+  if(e.key === "Escape") closeLB();
+});
+</script>
+
+</body>
+</html>
